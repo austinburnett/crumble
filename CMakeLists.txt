@@ -21,7 +21,7 @@ endif()
 # files. Include parent directory if you want
 # includes that look like <GLFW/glfw3.h>
 #---------------------------------------------
-include_directories(crumble ./src ./vendor ./vendor/glfw3/include/ ./vendor/imgui/ ./vendor/imgui/backends/)
+include_directories(crumble ./src ./vendor ./vendor/glfw/include/ ./vendor/imgui/ ./vendor/imgui/backends/)
 
 #---------------------------------------------
 #              Find OpenGL
@@ -42,7 +42,7 @@ endif()
 #---------------------------------------------
 #              Find GLFW
 #---------------------------------------------
-find_library(GLFW_LIBRARY NAMES glfw glfw3) 
+find_library(GLFW_LIBRARY NAMES glfw3 HINTS ./vendor/glfw/build/src/Debug/) 
 
 if (GLFW_LIBRARY)
     message(STATUS "Found the GLFW library: ${GLFW_LIBRARY}")
@@ -68,10 +68,22 @@ endif()
 #---------------------------------------------
 add_executable(
 crumble
-./src/main.cpp ./src/glfw_wrapper.cpp ./src/imgui_wrapper.cpp ./src/gl_objects.cpp ./src/grid.cpp ./src/particle.cpp ./src/particle_system.cpp ./src/timer.cpp
-./vendor/glad/glad.c 
-./vendor/imgui/imgui.cpp ./vendor/imgui/imgui_draw.cpp ./vendor/imgui/imgui_tables.cpp ./vendor/imgui/imgui_widgets.cpp ./vendor/imgui/imgui_demo.cpp
-./vendor/imgui/backends/imgui_impl_opengl3.cpp ./vendor/imgui/backends/imgui_impl_glfw.cpp
+./src/gl_objects.cpp
+./src/glfw_wrapper.cpp
+./src/grid.cpp
+./src/imgui_wrapper.cpp
+./src/main.cpp
+./src/particle.cpp
+./src/particle_system.cpp
+./src/timer.cpp
+./vendor/glad/glad.c
+./vendor/imgui/backends/imgui_impl_glfw.cpp
+./vendor/imgui/backends/imgui_impl_opengl3.cpp
+./vendor/imgui/imgui.cpp
+./vendor/imgui/imgui_demo.cpp
+./vendor/imgui/imgui_draw.cpp
+./vendor/imgui/imgui_tables.cpp
+./vendor/imgui/imgui_widgets.cpp
 )
 
 #---------------------------------------------

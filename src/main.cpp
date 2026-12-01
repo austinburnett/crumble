@@ -1,14 +1,4 @@
-// Ensure GLFW doesn't include the OpenGL header.
-#define GLFW_INCLUDE_NONE
-
-// Autocomplete works better when using OpenGL headers.
-#define DEVELOP true
-
-#if DEVELOP
-#include <OpenGL/OpenGL.h>
-#else 
 #include <glad/glad.h>
-#endif
 
 #include <GLFW/glfw3.h>
 #include <glm/glm.hpp>
@@ -23,14 +13,15 @@
 inline Grid GRID;
 
 int main() {
-    GlfwWrapper glfw(550, 550, "Crumble");
+    GlfwWrapper glfw(1000, 1000, "Crumble");
     glfw.set_callbacks();
     ImguiWrapper imgui(glfw.get_window());
     ParticleSystem particle_system(glfw.get_window());
     Timer frame_timer;
 
+    // TODO: Don't hardcode this path.
     // Setup the graphics pipeline with the corresonding fragment and vertex shader.
-    Shader ourShader("./shaders/shader.vs", "./shaders/shader.fs");
+    Shader ourShader("C:\\Users\\aburn\\repos\\crumble\\src\\shaders\\shader.vs", "C:\\Users\\aburn\\repos\\crumble\\src\\shaders\\shader.fs");
     Point point;
 
     // The render loop.

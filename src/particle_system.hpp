@@ -3,6 +3,7 @@
 
 #include <csignal>
 #include <thread>
+#include <vector>
 
 #include "shader.hpp"
 #include <GLFW/glfw3.h>
@@ -40,8 +41,13 @@ private:
 private:
     // The size of this array is the max particle limit for the grid size
     // 550 x 550. This buffer stores the translations for each particle.
-    glm::vec3 translations_[302500];
-    glm::vec3 colors_[302500];
+    // WARNING! The stack size varies depending on the OS.
+    //glm::vec3 translations_[22500];
+    //glm::vec3 colors_[22500];
+
+    // Allocate a fuckkkk ton
+    glm::vec3* translations_;
+    glm::vec3* colors_;
 };
 
 //-------------------
@@ -58,9 +64,9 @@ void display_particle_options_menu(double frame_time);
 // position [0, 0] in the grid corresponds to the bottom-left corner.
 void plot_particles_in_grid(GLFWwindow* window);
 
-void plot(Cell cell, const int amount, Particle* particles[]);
-void plot_1x1(Cell cell, Particle* particle);
-void plot_2x2(Cell cell, Particle* particles[]);
-void plot_4x4(Cell cell, Particle* particles[]);
+void plot(Cell cell, const int amount, std::vector<Particle*> &particles);
+void plot_1x1(Cell cell, Particle* &particle);
+void plot_2x2(Cell cell, std::vector<Particle*> &particles);
+void plot_4x4(Cell cell, std::vector<Particle*> &particles);
 
 #endif

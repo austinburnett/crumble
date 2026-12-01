@@ -1,5 +1,4 @@
 #include <glad/glad.h>
-#include <OpenGL/OpenGL.h>
 
 #include "gl_objects.hpp"
 

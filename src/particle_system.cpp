@@ -1,6 +1,6 @@
 #include <imgui/imgui.h>
 #include <glad/glad.h>
-#include <OpenGL/gl.h>
+#include <vector>
 
 #include "GLFW/glfw3.h"
 #include "grid.hpp"
@@ -19,6 +19,8 @@ int ParticleSystem::s_particle_size = 0;
 
 ParticleSystem::ParticleSystem(GLFWwindow* window) {
     G_WORKER_THREAD = std::thread(plot_particles_in_grid, window);
+    colors_ = new glm::vec3[302500];
+    translations_ = new glm::vec3[302500];
 }
 
 ParticleSystem::~ParticleSystem() {
@@ -101,42 +103,43 @@ void plot_particles_in_grid(GLFWwindow* window) {
                     break;
             }
 
-            Particle* particles[amount_to_plot];
+            std::vector<Particle*> particles;
+            //Particle* particles[amount_to_plot];
             switch(ParticleSystem::active_particle) {
                 int i;
                 case(ParticleType::WATER): {
                     for(i = 0; i < amount_to_plot; ++i)
-                        particles[i] = new WaterParticle();
+                        particles.push_back(new WaterParticle());
                     break;
                 }
                 case(ParticleType::SAND): {
                     for(i = 0; i < amount_to_plot; ++i)
-                        particles[i] = new SandParticle();
+						particles.push_back(new SandParticle());
                     break;
                 }
                 case(ParticleType::WALL): {
                     for(i = 0; i < amount_to_plot; ++i)
-                        particles[i] = new WallParticle();
+					    particles.push_back(new WallParticle());
                     break;
                 }
                 case(ParticleType::SMOKE): {
                     for(i = 0; i < amount_to_plot; ++i)
-                        particles[i] = new SmokeParticle();
+					    particles.push_back(new SmokeParticle());
                     break;
                 }
                 case(ParticleType::WOOD): {
                     for(i = 0; i < amount_to_plot; ++i)
-                        particles[i] = new WoodParticle();
+					    particles.push_back(new WoodParticle());
                     break;
                 }
                 case(ParticleType::FIRE): {
                     for(i = 0; i < amount_to_plot; ++i)
-                        particles[i] = new FireParticle();
+					    particles.push_back(new FireParticle());
                     break;
                 }
                 case(ParticleType::STEAM): {
                     for(i = 0; i < amount_to_plot; ++i)
-                        particles[i] = new SteamParticle();
+					    particles.push_back(new SteamParticle());
                     break;
                 }
             }
@@ -218,7 +221,7 @@ void ParticleSystem::process_input(GLFWwindow *window) {
     }
 }
 
-void plot(Cell cell, const int amount, Particle* particles[]) {
+void plot(Cell cell, const int amount, std::vector<Particle*> &particles) {
     switch(amount) {
         case 1:
             plot_1x1(cell, particles[0]);
@@ -232,18 +235,18 @@ void plot(Cell cell, const int amount, Particle* particles[]) {
     }
 }
 
-void plot_1x1(Cell cell, Particle* particle) {
+void plot_1x1(Cell cell, Particle* &particle) {
     GRID.insert(cell, particle);
 }
 
-void plot_2x2(Cell cell, Particle* particles[]) {
+void plot_2x2(Cell cell, std::vector<Particle*> &particles) {
     GRID.insert(cell,              particles[0]);
     GRID.insert(cell.right(),      particles[1]);
     GRID.insert(cell.down(),       particles[2]);
     GRID.insert(cell.down_right(), particles[3]);
 }
 
-void plot_4x4(Cell cell, Particle* particles[]) {
+void plot_4x4(Cell cell, std::vector<Particle*> &particles) {
     // Top row
     GRID.insert(cell,               particles[0]);
     GRID.insert(cell.x + 1, cell.y, particles[1]);
