@@ -71,7 +71,6 @@ crumble
 ./src/gl_objects.cpp
 ./src/window.cpp
 ./src/grid.cpp
-./src/imgui_wrapper.cpp
 ./src/main.cpp
 ./src/particle.cpp
 ./src/particle_system.cpp

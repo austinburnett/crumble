@@ -5,8 +5,6 @@
 #include <thread>
 #include <vector>
 
-#include "shader.hpp"
-#include <GLFW/glfw3.h>
 #include <glm/glm.hpp>
 #include <glm/ext/matrix_transform.hpp>
 
@@ -15,6 +13,8 @@
 #include <imgui/backends/imgui_impl_opengl3.h>
 
 #include "grid.hpp"
+#include "shader.hpp"
+#include "window.hpp"
 
 inline bool        G_KEEP_THREAD_RUNNING = true;
 inline bool        G_DO_WORK_IN_THREAD = false;
@@ -24,11 +24,10 @@ inline std::thread G_WORKER_THREAD;
 // the framebuffer, and inits the dependencies.
 class ParticleSystem {
 public:
-    ParticleSystem(GLFWwindow* window);
+    ParticleSystem(Window *const window);
     ~ParticleSystem();
 
     void draw(const unsigned int VAO, Shader& shader);
-    void process_input(GLFWwindow *window);
 
 public:
     static int active_particle;

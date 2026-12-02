@@ -17,8 +17,8 @@ extern const unsigned int ROWS;
 int ParticleSystem::active_particle = ParticleType::SAND;
 int ParticleSystem::s_particle_size = 0;
 
-ParticleSystem::ParticleSystem(GLFWwindow* window) {
-    G_WORKER_THREAD = std::thread(plot_particles_in_grid, window);
+ParticleSystem::ParticleSystem(Window *const window) {
+    G_WORKER_THREAD = std::thread(plot_particles_in_grid, window->get_window());
     colors_ = new glm::vec3[302500];
     translations_ = new glm::vec3[302500];
 }
@@ -212,13 +212,6 @@ void display_particle_options_menu(double frame_time) {
         GRID.clear();
 
     ImGui::End();
-}
-
-// Process all input every frame
-void ParticleSystem::process_input(GLFWwindow *window) {
-    if (glfwGetKey(window, GLFW_KEY_ESCAPE) == GLFW_PRESS) {
-        glfwSetWindowShouldClose(window, true);
-    }
 }
 
 void plot(Cell cell, const int amount, std::vector<Particle*> &particles) {

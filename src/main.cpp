@@ -6,7 +6,6 @@
 
 #include "particle_system.hpp"
 #include "window.hpp"
-#include "imgui_wrapper.hpp"
 #include "gl_objects.hpp"
 #include "timer.hpp"
 
@@ -14,9 +13,7 @@ inline Grid GRID;
 
 int main() {
     Window window(1000, 1000, "Crumble");
-    window.set_callbacks();
-    ImguiWrapper imgui(window.get_window());
-    ParticleSystem particle_system(window.get_window());
+    ParticleSystem particle_system(&window);
     Timer frame_timer;
 
     // TODO: Don't hardcode this path.
@@ -25,23 +22,18 @@ int main() {
     Point point;
 
     // The render loop.
-    while (!glfwWindowShouldClose(window.get_window())) {
-        imgui.render_loop_iteration();
+    while ( !window.should_close() ) {
+        window.beginFrame();
 
-        //ImGui::ShowDemoWindow();
         display_particle_options_menu(frame_timer.get_prev_elapsed_time().count());
 
-        particle_system.process_input(window.get_window());
         glClearColor(0.0f, 0.0f, 0.0f, 1.0f);
         glClear(GL_COLOR_BUFFER_BIT); 
 
         particle_system.draw(point.VAO, ourShader);
 
-        window.poll_events();
-
         frame_timer.stop();
-        imgui.render();
-        window.swap_buffers();
+        window.endFrame();
         frame_timer.start();
     }
 
