@@ -4,13 +4,13 @@
 
 #include <glad/glad.h>
 
-#include "glfw_wrapper.hpp"
+#include "window.hpp"
 
 extern std::thread G_WORKER_THREAD;
 extern bool        G_DO_WORK_IN_THREAD;
 extern bool        G_KEEP_THREAD_RUNNING;
 
-GlfwWrapper::GlfwWrapper(const int width, const int height, const char* title) {
+Window::Window(const int width, const int height, const char* title) {
         glfwInit();
         glfwWindowHint(GLFW_CONTEXT_VERSION_MAJOR, 3);
         glfwWindowHint(GLFW_CONTEXT_VERSION_MINOR, 3);
@@ -37,16 +37,16 @@ GlfwWrapper::GlfwWrapper(const int width, const int height, const char* title) {
         }
 }
 
-GlfwWrapper::~GlfwWrapper() {
+Window::~Window() {
     glfwDestroyWindow(m_window);
     glfwTerminate();
 }
 
-GLFWwindow* GlfwWrapper::get_window() {
+GLFWwindow* Window::get_window() {
     return m_window;
 }
 
-void GlfwWrapper::set_callbacks() {
+void Window::set_callbacks() {
     glfwSetErrorCallback([](int error, const char* description) {
         std::cout << "Error: " << error << '\n' << description << '\n';
     });

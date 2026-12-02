@@ -69,7 +69,7 @@ endif()
 add_executable(
 crumble
 ./src/gl_objects.cpp
-./src/glfw_wrapper.cpp
+./src/window.cpp
 ./src/grid.cpp
 ./src/imgui_wrapper.cpp
 ./src/main.cpp

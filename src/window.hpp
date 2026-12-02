@@ -5,14 +5,14 @@
 
 // Handles the initial setup of GLFW.
 // It is not meant to replace all of GLFW.
-class GlfwWrapper {
+class Window {
 public:
-    GlfwWrapper(const int width, const int height, const char* title);
-    ~GlfwWrapper();
-    GlfwWrapper(const GlfwWrapper&)            = delete;
-    GlfwWrapper& operator=(const GlfwWrapper&) = delete;
-    GlfwWrapper(GlfwWrapper&&)                 = delete;
-    GlfwWrapper& operator=(GlfwWrapper&&)      = delete;
+    Window(const int width, const int height, const char* title);
+    ~Window();
+    Window(const Window&)            = delete;
+    Window& operator=(const Window&) = delete;
+    Window(Window&&)                 = delete;
+    Window& operator=(Window&&)      = delete;
 
     GLFWwindow* get_window();
     void set_callbacks();
