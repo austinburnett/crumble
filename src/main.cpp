@@ -9,9 +9,10 @@
 #include "gl_objects.hpp"
 #include "timer.hpp"
 
-inline Grid GRID;
+inline Grid G_GRID;
 
-int main() {
+int main()
+{
     Window window(1000, 1000, "Crumble");
     ParticleSystem particle_system(&window);
     Timer frame_timer;
@@ -22,10 +23,11 @@ int main() {
     Point point;
 
     // The render loop.
-    while ( !window.should_close() ) {
+    while ( !window.should_close() )
+    {
         window.beginFrame();
 
-        display_particle_options_menu(frame_timer.get_prev_elapsed_time().count());
+        window.display_particle_options_menu(frame_timer.get_prev_elapsed_time().count());
 
         glClearColor(0.0f, 0.0f, 0.0f, 1.0f);
         glClear(GL_COLOR_BUFFER_BIT); 

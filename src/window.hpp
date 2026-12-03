@@ -9,17 +9,20 @@ public:
     Window(const int width, const int height, const char* title);
     ~Window(void);
 
-    Window(const Window&)            = delete;
-    Window(Window&&)                 = delete;
+    Window(const Window&) = delete;
+    Window(Window&&)      = delete;
 
-    Window& operator=(const Window&) = delete;
-    Window& operator=(Window&&)      = delete;
+    Window&     operator=(const Window&) = delete;
+    Window&     operator=(Window&&)      = delete;
 
     GLFWwindow* get_window(void);
 
     void        beginFrame(void);
     void        endFrame(void);
     int         should_close(void);
+
+    // Displays a menu consisting of different particles types to render.
+    void        display_particle_options_menu(float frameTime_mSec);
 
 private:
     void        set_callbacks();

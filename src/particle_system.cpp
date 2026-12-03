@@ -10,7 +10,7 @@
 #include "particle_types.hpp"
 
 
-extern Grid GRID;
+extern Grid G_GRID;
 extern const unsigned int COLUMNS;
 extern const unsigned int ROWS;
 
@@ -37,11 +37,11 @@ void ParticleSystem::draw(unsigned int VAO, Shader& shader) {
     // Render all the particles to the framebuffer.
     for(int i = 0; i < ROWS; ++i) {
         for(int j = 0; j < COLUMNS; ++j) {
-            if(GRID.at(i, j) != NULL && !GRID.at(i, j)->has_been_drawn) {
+            if(G_GRID.at(i, j) != NULL && !G_GRID.at(i, j)->has_been_drawn) {
                 glm::mat4 model(1.0f);
-                GRID.at(i, j)->has_been_drawn = true;
-                glm::vec3 color = GRID.at(i, j)->get_color();
-                GRID.at(i, j)->update(i, j, GRID);
+                G_GRID.at(i, j)->has_been_drawn = true;
+                glm::vec3 color = G_GRID.at(i, j)->get_color();
+                G_GRID.at(i, j)->update(i, j, G_GRID);
 
                 glm::vec3 translation = grid_to_ndc(i, j, ROWS, COLUMNS);
                 translations_[instance_count] = translation;
@@ -56,7 +56,7 @@ void ParticleSystem::draw(unsigned int VAO, Shader& shader) {
         glDrawArraysInstanced(GL_POINTS, 0, 1, instance_count);
 
     // Reset each particle's state so its only updated once per frame.
-    GRID.reset_has_been_drawn_flags();
+    G_GRID.reset_has_been_drawn_flags();
 
     glBindVertexArray(0);
 }
@@ -164,56 +164,6 @@ void plot_particles_in_grid(GLFWwindow* window) {
     }
 }
 
-void display_particle_options_menu(double frame_time) {
-    ImGuiWindowFlags imgui_window_flags = 0;
-    bool* p_open = NULL;
-    imgui_window_flags |= ImGuiWindowFlags_NoMove;
-
-    ImGuiIO& io = ImGui::GetIO();
-
-    ImGui::Begin("Particle Choices", p_open, imgui_window_flags);
-
-    ImGui::Text("Frame time: %f", frame_time);
-
-    if(ImGui::IsMousePosValid())
-        ImGui::Text("Mouse pos: (%g, %g)", io.MousePos.x, io.MousePos.y);
-    else
-        ImGui::Text("Mouse pos: <Invalid>");
-    ImGui::Text("Mouse delta: (%g, %g)", io.MouseDelta.x, io.MouseDelta.y);
-
-    ImGui::RadioButton("Size 0", &ParticleSystem::s_particle_size, Size::SIZE_ZERO);
-    ImGui::RadioButton("Size 1", &ParticleSystem::s_particle_size, Size::SIZE_ONE);
-    ImGui::RadioButton("Size 2", &ParticleSystem::s_particle_size, Size::SIZE_TWO);
-    ImGui::NewLine();
-    
-    ImGui::RadioButton(SandParticle::name.c_str(),
-                       &ParticleSystem::active_particle,
-                       ParticleType::SAND);
-    ImGui::RadioButton(WaterParticle::name.c_str(),
-                       &ParticleSystem::active_particle,
-                       ParticleType::WATER);
-    ImGui::RadioButton(WallParticle::name.c_str(),
-                       &ParticleSystem::active_particle,
-                       ParticleType::WALL);
-    ImGui::RadioButton(SmokeParticle::name.c_str(),
-                       &ParticleSystem::active_particle,
-                       ParticleType::SMOKE);
-    ImGui::RadioButton(WoodParticle::name.c_str(),
-                       &ParticleSystem::active_particle,
-                       ParticleType::WOOD);
-    ImGui::RadioButton(FireParticle::name.c_str(),
-                       &ParticleSystem::active_particle,
-                       ParticleType::FIRE);
-    ImGui::RadioButton(SteamParticle::name.c_str(),
-                       &ParticleSystem::active_particle,
-                       ParticleType::STEAM);
-    ImGui::NewLine();
-    if(ImGui::Button("Clear"))
-        GRID.clear();
-
-    ImGui::End();
-}
-
 void plot(Cell cell, const int amount, std::vector<Particle*> &particles) {
     switch(amount) {
         case 1:
@@ -229,37 +179,37 @@ void plot(Cell cell, const int amount, std::vector<Particle*> &particles) {
 }
 
 void plot_1x1(Cell cell, Particle* &particle) {
-    GRID.insert(cell, particle);
+    G_GRID.insert(cell, particle);
 }
 
 void plot_2x2(Cell cell, std::vector<Particle*> &particles) {
-    GRID.insert(cell,              particles[0]);
-    GRID.insert(cell.right(),      particles[1]);
-    GRID.insert(cell.down(),       particles[2]);
-    GRID.insert(cell.down_right(), particles[3]);
+    G_GRID.insert(cell,              particles[0]);
+    G_GRID.insert(cell.right(),      particles[1]);
+    G_GRID.insert(cell.down(),       particles[2]);
+    G_GRID.insert(cell.down_right(), particles[3]);
 }
 
 void plot_4x4(Cell cell, std::vector<Particle*> &particles) {
     // Top row
-    GRID.insert(cell,               particles[0]);
-    GRID.insert(cell.x + 1, cell.y, particles[1]);
-    GRID.insert(cell.x + 2, cell.y, particles[2]);
-    GRID.insert(cell.x + 3, cell.y, particles[3]);
+    G_GRID.insert(cell,               particles[0]);
+    G_GRID.insert(cell.x + 1, cell.y, particles[1]);
+    G_GRID.insert(cell.x + 2, cell.y, particles[2]);
+    G_GRID.insert(cell.x + 3, cell.y, particles[3]);
 
     // Middle rows
-    GRID.insert(cell.x,     cell.y - 1, particles[4]);
-    GRID.insert(cell.x + 1, cell.y - 1, particles[5]);
-    GRID.insert(cell.x + 2, cell.y - 1, particles[6]);
-    GRID.insert(cell.x + 3, cell.y - 1, particles[7]);
+    G_GRID.insert(cell.x,     cell.y - 1, particles[4]);
+    G_GRID.insert(cell.x + 1, cell.y - 1, particles[5]);
+    G_GRID.insert(cell.x + 2, cell.y - 1, particles[6]);
+    G_GRID.insert(cell.x + 3, cell.y - 1, particles[7]);
 
-    GRID.insert(cell.x,     cell.y - 2, particles[8]);
-    GRID.insert(cell.x + 1, cell.y - 2, particles[9]);
-    GRID.insert(cell.x + 2, cell.y - 2, particles[10]);
-    GRID.insert(cell.x + 3, cell.y - 2, particles[11]);
+    G_GRID.insert(cell.x,     cell.y - 2, particles[8]);
+    G_GRID.insert(cell.x + 1, cell.y - 2, particles[9]);
+    G_GRID.insert(cell.x + 2, cell.y - 2, particles[10]);
+    G_GRID.insert(cell.x + 3, cell.y - 2, particles[11]);
 
     // Bottom row
-    GRID.insert(cell.x,     cell.y - 3, particles[12]);
-    GRID.insert(cell.x + 1, cell.y - 3, particles[13]);
-    GRID.insert(cell.x + 2, cell.y - 3, particles[14]);
-    GRID.insert(cell.x + 3, cell.y - 3, particles[15]);
+    G_GRID.insert(cell.x,     cell.y - 3, particles[12]);
+    G_GRID.insert(cell.x + 1, cell.y - 3, particles[13]);
+    G_GRID.insert(cell.x + 2, cell.y - 3, particles[14]);
+    G_GRID.insert(cell.x + 3, cell.y - 3, particles[15]);
 }

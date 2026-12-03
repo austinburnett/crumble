@@ -53,11 +53,6 @@ private:
 // Utility Functions
 //-------------------
 
-// Displays a menu consisting of different particles types to render.
-//void display_particle_options_menu();
-void display_particle_options_menu(double frame_time);
-
-
 // This plots particles in the grid corresponding to the cursor's location
 // which are in screen coordinates [0, 0], is in the top-left whereas the
 // position [0, 0] in the grid corresponds to the bottom-left corner.
