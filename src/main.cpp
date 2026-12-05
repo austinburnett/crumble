@@ -7,7 +7,7 @@
 #include "particle_system.hpp"
 #include "window.hpp"
 #include "gl_objects.hpp"
-#include "timer.hpp"
+#include "time.hpp"
 
 inline Grid G_GRID;
 
@@ -25,18 +25,18 @@ int main()
     // The render loop.
     while ( !window.should_close() )
     {
+        frame_timer.start();
         window.beginFrame();
 
-        window.display_particle_options_menu(frame_timer.get_prev_elapsed_time().count());
+        window.display_particle_options_menu(frame_timer.getPrevElapsedTime_mSec());
 
         glClearColor(0.0f, 0.0f, 0.0f, 1.0f);
         glClear(GL_COLOR_BUFFER_BIT); 
 
         particle_system.draw(point.VAO, ourShader);
 
-        frame_timer.stop();
         window.endFrame();
-        frame_timer.start();
+        frame_timer.stop();
     }
 
     return (EXIT_SUCCESS);

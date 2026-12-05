@@ -74,7 +74,7 @@ crumble
 ./src/main.cpp
 ./src/particle.cpp
 ./src/particle_system.cpp
-./src/timer.cpp
+./src/time.cpp
 ./vendor/glad/glad.c
 ./vendor/imgui/backends/imgui_impl_glfw.cpp
 ./vendor/imgui/backends/imgui_impl_opengl3.cpp
