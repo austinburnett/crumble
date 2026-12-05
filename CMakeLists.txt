@@ -69,12 +69,12 @@ endif()
 add_executable(
 crumble
 ./src/gl_objects.cpp
-./src/window.cpp
 ./src/grid.cpp
 ./src/main.cpp
 ./src/particle.cpp
 ./src/particle_system.cpp
 ./src/time.cpp
+./src/window.cpp
 ./vendor/glad/glad.c
 ./vendor/imgui/backends/imgui_impl_glfw.cpp
 ./vendor/imgui/backends/imgui_impl_opengl3.cpp
