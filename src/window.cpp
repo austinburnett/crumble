@@ -12,6 +12,7 @@
 #include "particle_sizes.hpp"
 #include "particle_system.hpp"
 #include "particle_types.hpp"
+#include "time.hpp"
 #include "window.hpp"
 
 extern std::thread G_WORKER_THREAD;
@@ -132,7 +133,7 @@ int Window::should_close(void)
 // Particle Options Menu
 //==============================================================================
 
-void Window::display_particle_options_menu(float frameTime_mSec)
+void Window::display_particle_options_menu(int64_t frameTime_ticks)
 {
     ImGuiWindowFlags imgui_window_flags = 0;
     bool* p_open = NULL;
@@ -142,7 +143,9 @@ void Window::display_particle_options_menu(float frameTime_mSec)
 
     ImGui::Begin("Particle Choices", p_open, imgui_window_flags);
 
-    ImGui::Text("Frame time: %f mSec", frameTime_mSec);
+    // TODO: Investigate why strange artifacts appear when trying to print
+    // uint64_t instead. Remove the cast from uint64_t to float.
+    ImGui::Text("Frame time: %f mSec", (float)mSecFromTicks(frameTime_ticks));
 
     if(ImGui::IsMousePosValid())
         ImGui::Text("Mouse pos: (%g, %g)", io.MousePos.x, io.MousePos.y);

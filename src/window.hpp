@@ -22,7 +22,7 @@ public:
     int         should_close(void);
 
     // Displays a menu consisting of different particles types to render.
-    void        display_particle_options_menu(float frameTime_mSec);
+    void        display_particle_options_menu(int64_t frameTime_ticks);
 
 private:
     void        set_callbacks();

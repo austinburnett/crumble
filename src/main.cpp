@@ -15,7 +15,6 @@ int main()
 {
     Window window(1000, 1000, "Crumble");
     ParticleSystem particle_system(&window);
-    Timer frame_timer;
 
     // TODO: Don't hardcode this path.
     // Setup the graphics pipeline with the corresonding fragment and vertex shader.
@@ -25,18 +24,18 @@ int main()
     // The render loop.
     while ( !window.should_close() )
     {
-        frame_timer.start();
+        int64_t startingTime_ticks = getMonotonicTime_ticks();
         window.beginFrame();
-
-        window.display_particle_options_menu(frame_timer.getPrevElapsedTime_mSec());
 
         glClearColor(0.0f, 0.0f, 0.0f, 1.0f);
         glClear(GL_COLOR_BUFFER_BIT); 
 
         particle_system.draw(point.VAO, ourShader);
 
+        int64_t endingTime_ticks = getMonotonicTime_ticks();
+
+        window.display_particle_options_menu(endingTime_ticks - startingTime_ticks);
         window.endFrame();
-        frame_timer.stop();
     }
 
     return (EXIT_SUCCESS);
