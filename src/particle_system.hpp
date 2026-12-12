@@ -1,7 +1,6 @@
 #ifndef PARTICLE_SYSTEM_H
 #define PARTICLE_SYSTEM_H
 
-#include <csignal>
 #include <thread>
 #include <vector>
 
@@ -56,7 +55,7 @@ private:
 // This plots particles in the grid corresponding to the cursor's location
 // which are in screen coordinates [0, 0], is in the top-left whereas the
 // position [0, 0] in the grid corresponds to the bottom-left corner.
-void plot_particles_in_grid(GLFWwindow* window);
+void plot_particles_in_grid(Window* window);
 
 void plot(Cell cell, const int amount, std::vector<Particle*> &particles);
 void plot_1x1(Cell cell, Particle* &particle);

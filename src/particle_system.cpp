@@ -2,7 +2,6 @@
 #include <glad/glad.h>
 #include <vector>
 
-#include "GLFW/glfw3.h"
 #include "grid.hpp"
 #include "particle.hpp"
 #include "particle_sizes.hpp"
@@ -18,7 +17,7 @@ int ParticleSystem::active_particle = ParticleType::SAND;
 int ParticleSystem::s_particle_size = 0;
 
 ParticleSystem::ParticleSystem(Window *const window) {
-    G_WORKER_THREAD = std::thread(plot_particles_in_grid, window->get_window());
+    G_WORKER_THREAD = std::thread(plot_particles_in_grid, window);
     colors_ = new glm::vec3[302500];
     translations_ = new glm::vec3[302500];
 }
@@ -84,12 +83,12 @@ void ParticleSystem::gen_instanced_arrays_of_size(int instance_count) {
     glBindBuffer(GL_ARRAY_BUFFER, 0);
 }
 
-void plot_particles_in_grid(GLFWwindow* window) {
+void plot_particles_in_grid(Window* window) {
     static double xpos, ypos;
 
     while(G_KEEP_THREAD_RUNNING) {
         if(G_DO_WORK_IN_THREAD) {
-            glfwGetCursorPos(window, &xpos, &ypos);
+            window->getCursorPos(&xpos, &ypos);
             int amount_to_plot;
             switch(ParticleSystem::s_particle_size) {
                 case Size::SIZE_ZERO:
@@ -145,7 +144,7 @@ void plot_particles_in_grid(GLFWwindow* window) {
             }
 
             int width, height;
-            glfwGetWindowSize(window, &width, &height);
+            window->getSize(&width, &height);
 
             // Sync cursor to where the particles render at. The particles
             // will render offset from the cursor position without this.

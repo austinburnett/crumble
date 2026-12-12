@@ -15,7 +15,8 @@ public:
     Window&     operator=(const Window&) = delete;
     Window&     operator=(Window&&)      = delete;
 
-    GLFWwindow* get_window(void);
+    void        getCursorPos(double* x, double* y);
+    void        getSize(int* width, int* height);
 
     void        beginFrame(void);
     void        endFrame(void);

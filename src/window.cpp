@@ -74,11 +74,6 @@ Window::~Window(void)
     glfwTerminate();
 }
 
-GLFWwindow* Window::get_window(void)
-{
-    return m_window;
-}
-
 void Window::beginFrame(void)
 {
     ImGui_ImplOpenGL3_NewFrame();
@@ -186,3 +181,12 @@ void Window::display_particle_options_menu(int64_t frameTime_ticks)
     ImGui::End();
 }
 
+void Window::getCursorPos(double* x, double* y)
+{
+    glfwGetCursorPos(m_window, x, y);
+}
+
+void Window::getSize(int* width, int* height)
+{
+    glfwGetWindowSize(m_window, width, height);
+}
