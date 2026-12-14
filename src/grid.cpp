@@ -202,9 +202,6 @@ bool Grid::is_within_bounds(const int x, const int y) {
     }
 }
 
-//------------
-//  Utility Functions
-//------------
 glm::vec3 grid_to_ndc(int i, int j, const int width, const int height) {
     glm::vec3 point;
     point.x = (((float)i/width)*2)-1;

@@ -1,5 +1,4 @@
 #include "particle.hpp"
-#include "particle_types.hpp"
 #include "random.hpp"
 
 

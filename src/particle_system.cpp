@@ -4,9 +4,7 @@
 
 #include "grid.hpp"
 #include "particle.hpp"
-#include "particle_sizes.hpp"
 #include "particle_system.hpp"
-#include "particle_types.hpp"
 
 
 extern Grid G_GRID;
@@ -28,6 +26,10 @@ ParticleSystem::~ParticleSystem() {
 }
 
 void ParticleSystem::draw(unsigned int VAO, Shader& shader) {
+    // Clear the previous frame's render.
+    glClearColor(0.0f, 0.0f, 0.0f, 1.0f);
+    glClear(GL_COLOR_BUFFER_BIT); 
+
     glBindVertexArray(VAO);
     shader.use();
 
@@ -211,4 +213,36 @@ void plot_4x4(Cell cell, std::vector<Particle*> &particles) {
     G_GRID.insert(cell.x + 1, cell.y - 3, particles[13]);
     G_GRID.insert(cell.x + 2, cell.y - 3, particles[14]);
     G_GRID.insert(cell.x + 3, cell.y - 3, particles[15]);
+}
+
+Point::Point() {
+    float vertices[] = {
+         0.0f, 0.0f, 1.0f
+    };
+
+    glPointSize(2);
+
+    glGenBuffers(1, &VBO);
+    glGenVertexArrays(1, &VAO);
+
+    // Set the newly generated objects as objects currently in use.
+    glBindVertexArray(VAO);
+    glBindBuffer(GL_ARRAY_BUFFER, VBO);
+
+    // Create a new data store for the current buffer object.
+    glBufferData(GL_ARRAY_BUFFER, sizeof(vertices), vertices, GL_STATIC_DRAW);
+
+    glVertexAttribPointer(0, 3, GL_FLOAT, GL_FALSE, 3 * sizeof(float), (void*)0);
+    glEnableVertexAttribArray(0);
+
+    // Unbind the VAO.
+    glBindVertexArray(0);
+
+    // The vertex buffer object can be deleted after the VAO is unbound
+    // since the VAO will maintain a reference to the VBO.
+    glDeleteBuffers(1, &VBO);
+}
+
+Point::~Point() {
+    glDeleteVertexArrays(1, &VAO);
 }

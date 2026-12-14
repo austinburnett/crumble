@@ -68,7 +68,6 @@ endif()
 #---------------------------------------------
 add_executable(
 crumble
-./src/gl_objects.cpp
 ./src/grid.cpp
 ./src/main.cpp
 ./src/particle.cpp

@@ -9,15 +9,12 @@
 
 // TODO: All of these particle includes are because of display_particle_options_menu().
 #include "particle.hpp"
-#include "particle_sizes.hpp"
 #include "particle_system.hpp"
-#include "particle_types.hpp"
 #include "time.hpp"
 #include "window.hpp"
 
 extern std::thread G_WORKER_THREAD;
 extern bool        G_DO_WORK_IN_THREAD;
-extern bool        G_KEEP_THREAD_RUNNING;
 extern Grid        G_GRID;
 
 Window::Window(const int width, const int height, const char* title)

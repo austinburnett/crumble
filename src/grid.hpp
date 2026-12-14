@@ -85,10 +85,6 @@ public:
     void clear();
 };
 
-//-------------------
-// Utility Functions
-//-------------------
-
 // Convert from the grid with the ranges [0, ROWS] and [0, COLUMNS] to ndc.
 // Opengl expects vertices between [-1, 1] and a y-axis pointing up.
 glm::vec3 grid_to_ndc(int i, int j, const int width, const int height);

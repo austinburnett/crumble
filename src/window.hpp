@@ -3,6 +3,7 @@
 #include <GLFW/glfw3.h>
 
 
+// Initialize this class before using OpenGl functions.
 class Window
 {
 public:

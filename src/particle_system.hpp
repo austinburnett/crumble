@@ -19,16 +19,15 @@ inline bool        G_KEEP_THREAD_RUNNING = true;
 inline bool        G_DO_WORK_IN_THREAD = false;
 inline std::thread G_WORKER_THREAD;
 
-// Manages the application's state, fills
-// the framebuffer, and inits the dependencies.
-class ParticleSystem {
+
+class ParticleSystem
+{
 public:
     ParticleSystem(Window *const window);
     ~ParticleSystem();
 
     void draw(const unsigned int VAO, Shader& shader);
 
-public:
     static int active_particle;
     static int s_particle_size;
 
@@ -36,7 +35,6 @@ private:
     // Creates multiple instanced arrays with the size specified.
     void gen_instanced_arrays_of_size(int instance_count);
 
-private:
     // The size of this array is the max particle limit for the grid size
     // 550 x 550. This buffer stores the translations for each particle.
     // WARNING! The stack size varies depending on the OS.
@@ -48,9 +46,17 @@ private:
     glm::vec3* colors_;
 };
 
-//-------------------
+
 // Utility Functions
-//-------------------
+//==============================================================================
+
+namespace Size {
+    enum: int {
+        SIZE_ZERO = 0,
+        SIZE_ONE  = 1,
+        SIZE_TWO  = 2
+    };
+};
 
 // This plots particles in the grid corresponding to the cursor's location
 // which are in screen coordinates [0, 0], is in the top-left whereas the
@@ -62,4 +68,16 @@ void plot_1x1(Cell cell, Particle* &particle);
 void plot_2x2(Cell cell, std::vector<Particle*> &particles);
 void plot_4x4(Cell cell, std::vector<Particle*> &particles);
 
-#endif
+
+// Drawing
+//==============================================================================
+
+struct Point
+{
+public:
+    Point();
+    ~Point();
+
+    unsigned int VBO, VAO;
+};
+#endif // ifndef PARTICLE_SYSTEM_H

@@ -1,12 +1,5 @@
-#include <glad/glad.h>
-
-#include <GLFW/glfw3.h>
-#include <glm/glm.hpp>
-#include <glm/ext/matrix_transform.hpp>
-
 #include "particle_system.hpp"
 #include "window.hpp"
-#include "gl_objects.hpp"
 #include "time.hpp"
 
 inline Grid G_GRID;
@@ -26,9 +19,6 @@ int main()
     {
         int64_t startingTime_ticks = getMonotonicTime_ticks();
         window.beginFrame();
-
-        glClearColor(0.0f, 0.0f, 0.0f, 1.0f);
-        glClear(GL_COLOR_BUFFER_BIT); 
 
         particle_system.draw(point.VAO, ourShader);
 
