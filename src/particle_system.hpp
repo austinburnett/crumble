@@ -2,16 +2,7 @@
 #define PARTICLE_SYSTEM_H
 
 #include <thread>
-#include <vector>
 
-#include <glm/glm.hpp>
-#include <glm/ext/matrix_transform.hpp>
-
-#include <imgui/imgui.h>
-#include <imgui/backends/imgui_impl_glfw.h>
-#include <imgui/backends/imgui_impl_opengl3.h>
-
-#include "grid.hpp"
 #include "shader.hpp"
 #include "window.hpp"
 
@@ -47,14 +38,14 @@ private:
 };
 
 
-// Utility Functions
+// State Management
 //==============================================================================
 
 namespace Size {
     enum: int {
-        SIZE_ZERO = 0,
-        SIZE_ONE  = 1,
-        SIZE_TWO  = 2
+        SIZE_ZERO = 0,  // 1x1
+        SIZE_ONE  = 1,  // 2x2
+        SIZE_TWO  = 2,  // 4x4
     };
 };
 
@@ -62,11 +53,6 @@ namespace Size {
 // which are in screen coordinates [0, 0], is in the top-left whereas the
 // position [0, 0] in the grid corresponds to the bottom-left corner.
 void plot_particles_in_grid(Window* window);
-
-void plot(Cell cell, const int amount, std::vector<Particle*> &particles);
-void plot_1x1(Cell cell, Particle* &particle);
-void plot_2x2(Cell cell, std::vector<Particle*> &particles);
-void plot_4x4(Cell cell, std::vector<Particle*> &particles);
 
 
 // Drawing

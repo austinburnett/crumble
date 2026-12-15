@@ -1,8 +1,7 @@
 #include "particle_system.hpp"
-#include "window.hpp"
 #include "time.hpp"
+#include "window.hpp"
 
-inline Grid G_GRID;
 
 int main()
 {

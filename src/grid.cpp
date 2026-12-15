@@ -1,8 +1,9 @@
-#include <csignal>
 #include <iostream>
 
 #include "grid.hpp"
 #include "particle.hpp"
+
+inline Grid G_GRID;
 
 Cell Cell::left() const {
     return Cell(x - 1, y);
@@ -30,8 +31,8 @@ Cell Cell::down_left() const {
 }
 
 Grid::Grid() {
-    for(int i = 0; i < ROWS; ++i) {
-        for(int j = 0; j < COLUMNS; ++j) {
+    for(int i = 0; i < GRID_ROWS; ++i) {
+        for(int j = 0; j < GRID_COLUMNS; ++j) {
             grid[i][j] = NULL;
         }
     }
@@ -43,7 +44,7 @@ Grid::~Grid() {
 
 Particle* & Grid::at(const int i, const int j) {
     try{
-        if((i >= 0 && j >= 0) && (i < ROWS && j < COLUMNS)) {
+        if((i >= 0 && j >= 0) && (i < GRID_ROWS && j < GRID_COLUMNS)) {
             return grid[i][j];
         }
         else {
@@ -58,7 +59,7 @@ Particle* & Grid::at(const int i, const int j) {
 
 Particle* & Grid::at(const Cell cell) {
     try{
-        if((cell.x >= 0 && cell.y >= 0) && (cell.x < ROWS && cell.y < COLUMNS)) {
+        if((cell.x >= 0 && cell.y >= 0) && (cell.x < GRID_ROWS && cell.y < GRID_COLUMNS)) {
             return grid[cell.x][cell.y];
         }
         else {
@@ -104,8 +105,8 @@ void Grid::remove(const int x, const int y) {
 int Grid::count() const {
     int count = 0;
 
-    for(int i = 0; i < ROWS; ++i) {
-        for(int j = 0; j < COLUMNS; ++j) {
+    for(int i = 0; i < GRID_ROWS; ++i) {
+        for(int j = 0; j < GRID_COLUMNS; ++j) {
             if(grid[i][j] != NULL)
                 count++;
         }
@@ -174,8 +175,8 @@ void Grid::move_cell_right_until_blocked(Cell cell, int times) {
 }
 
 void Grid::reset_has_been_drawn_flags() {
-    for(int i = 0; i < ROWS; ++i) {
-        for(int j = 0; j < COLUMNS; ++j) {
+    for(int i = 0; i < GRID_ROWS; ++i) {
+        for(int j = 0; j < GRID_COLUMNS; ++j) {
             if(!is_cell_empty(i, j))
                 at(i, j)->has_been_drawn = false;
         }
@@ -183,8 +184,8 @@ void Grid::reset_has_been_drawn_flags() {
 }
 
 void Grid::clear() {
-    for(int i = 0; i < ROWS; ++i) {
-        for(int j = 0; j < COLUMNS; ++j) {
+    for(int i = 0; i < GRID_ROWS; ++i) {
+        for(int j = 0; j < GRID_COLUMNS; ++j) {
             if(grid[i][j] != NULL) {
                 delete grid[i][j];
                 grid[i][j] = NULL;
@@ -194,13 +195,17 @@ void Grid::clear() {
 }
 
 bool Grid::is_within_bounds(const int x, const int y) {
-    if(x >= 0 && y >= 0 && x < ROWS && y < COLUMNS)
+    if(x >= 0 && y >= 0 && x < GRID_ROWS && y < GRID_COLUMNS)
         return true;
     else {
         std::cerr << "Warn: indices out of range: " << x << ' ' << y << '\n';
         return false;
     }
 }
+
+
+// Drawing
+//==============================================================================
 
 glm::vec3 grid_to_ndc(int i, int j, const int width, const int height) {
     glm::vec3 point;
@@ -209,3 +214,58 @@ glm::vec3 grid_to_ndc(int i, int j, const int width, const int height) {
     point.z = 0.0;
     return point;
 }
+
+
+// Insertion 
+//==============================================================================
+
+void plot(Cell cell, const int amount, std::vector<Particle*> &particles) {
+    switch(amount) {
+        case 1:
+            plot_1x1(cell, particles[0]);
+            break;
+        case 4:
+            plot_2x2(cell, particles);
+            break;
+        case 16:
+            plot_4x4(cell, particles);
+            break;
+    }
+}
+
+void plot_1x1(Cell cell, Particle* &particle) {
+    G_GRID.insert(cell, particle);
+}
+
+void plot_2x2(Cell cell, std::vector<Particle*> &particles) {
+    G_GRID.insert(cell,              particles[0]);
+    G_GRID.insert(cell.right(),      particles[1]);
+    G_GRID.insert(cell.down(),       particles[2]);
+    G_GRID.insert(cell.down_right(), particles[3]);
+}
+
+void plot_4x4(Cell cell, std::vector<Particle*> &particles) {
+    // Top row
+    G_GRID.insert(cell,               particles[0]);
+    G_GRID.insert(cell.x + 1, cell.y, particles[1]);
+    G_GRID.insert(cell.x + 2, cell.y, particles[2]);
+    G_GRID.insert(cell.x + 3, cell.y, particles[3]);
+
+    // Middle rows
+    G_GRID.insert(cell.x,     cell.y - 1, particles[4]);
+    G_GRID.insert(cell.x + 1, cell.y - 1, particles[5]);
+    G_GRID.insert(cell.x + 2, cell.y - 1, particles[6]);
+    G_GRID.insert(cell.x + 3, cell.y - 1, particles[7]);
+
+    G_GRID.insert(cell.x,     cell.y - 2, particles[8]);
+    G_GRID.insert(cell.x + 1, cell.y - 2, particles[9]);
+    G_GRID.insert(cell.x + 2, cell.y - 2, particles[10]);
+    G_GRID.insert(cell.x + 3, cell.y - 2, particles[11]);
+
+    // Bottom row
+    G_GRID.insert(cell.x,     cell.y - 3, particles[12]);
+    G_GRID.insert(cell.x + 1, cell.y - 3, particles[13]);
+    G_GRID.insert(cell.x + 2, cell.y - 3, particles[14]);
+    G_GRID.insert(cell.x + 3, cell.y - 3, particles[15]);
+}
+

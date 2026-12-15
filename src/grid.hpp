@@ -1,16 +1,18 @@
 #pragma once
 
+#include <vector>
+
 #include <glm/vec3.hpp>
 
-// Forward declare the class so a Particle
-// data member can be declared.
+#define GRID_ROWS           ( 550u )
+#define GRID_COLUMNS        ( 550u )
+#define GRID_NUM_ELEMENTS   ( GRID_ROWS * GRID_COLUMNS )
+
+// Forward declare the class so a Particle data member can be declared.
 class Particle;
 
-// Settings
-inline const unsigned int ROWS    = 550;
-inline const unsigned int COLUMNS = 550;
-
-struct Cell {
+struct Cell
+{
 public:
     Cell(int x, int y): x(x), y(y) {}
     Cell left()       const;
@@ -27,15 +29,15 @@ public:
 };
 
 
-class Grid {
+class Grid
+{
 private:
     // [0][0] stores the particle at the bottom-left corner of the window.
     // The interpretation of the matrix can be thought of like so [x][y],
     // where increases in x stores something farther to the right and 
     // increases in y stores something that is ascending.
-    Particle* grid[ROWS][COLUMNS];
+    Particle* grid[GRID_ROWS][GRID_COLUMNS];
 
-private:
     bool is_within_bounds(const int x, const int y);
 
 public:
@@ -85,6 +87,19 @@ public:
     void clear();
 };
 
+
+// Drawing
+//==============================================================================
+
 // Convert from the grid with the ranges [0, ROWS] and [0, COLUMNS] to ndc.
 // Opengl expects vertices between [-1, 1] and a y-axis pointing up.
 glm::vec3 grid_to_ndc(int i, int j, const int width, const int height);
+
+
+// Insertion 
+//==============================================================================
+
+void plot(Cell cell, const int amount, std::vector<Particle*> &particles);
+void plot_1x1(Cell cell, Particle* &particle);
+void plot_2x2(Cell cell, std::vector<Particle*> &particles);
+void plot_4x4(Cell cell, std::vector<Particle*> &particles);

@@ -1,23 +1,20 @@
-#include <imgui/imgui.h>
-#include <glad/glad.h>
 #include <vector>
+
+#include <glad/glad.h>
 
 #include "grid.hpp"
 #include "particle.hpp"
 #include "particle_system.hpp"
 
-
 extern Grid G_GRID;
-extern const unsigned int COLUMNS;
-extern const unsigned int ROWS;
 
 int ParticleSystem::active_particle = ParticleType::SAND;
 int ParticleSystem::s_particle_size = 0;
 
 ParticleSystem::ParticleSystem(Window *const window) {
     G_WORKER_THREAD = std::thread(plot_particles_in_grid, window);
-    colors_ = new glm::vec3[302500];
-    translations_ = new glm::vec3[302500];
+    colors_         = new glm::vec3[GRID_NUM_ELEMENTS];
+    translations_   = new glm::vec3[GRID_NUM_ELEMENTS];
 }
 
 ParticleSystem::~ParticleSystem() {
@@ -36,15 +33,15 @@ void ParticleSystem::draw(unsigned int VAO, Shader& shader) {
     int instance_count = 0;
 
     // Render all the particles to the framebuffer.
-    for(int i = 0; i < ROWS; ++i) {
-        for(int j = 0; j < COLUMNS; ++j) {
+    for(int i = 0; i < GRID_ROWS; ++i) {
+        for(int j = 0; j < GRID_COLUMNS; ++j) {
             if(G_GRID.at(i, j) != NULL && !G_GRID.at(i, j)->has_been_drawn) {
                 glm::mat4 model(1.0f);
                 G_GRID.at(i, j)->has_been_drawn = true;
                 glm::vec3 color = G_GRID.at(i, j)->get_color();
                 G_GRID.at(i, j)->update(i, j, G_GRID);
 
-                glm::vec3 translation = grid_to_ndc(i, j, ROWS, COLUMNS);
+                glm::vec3 translation = grid_to_ndc(i, j, GRID_ROWS, GRID_COLUMNS);
                 translations_[instance_count] = translation;
                 colors_[instance_count] = color;
                 ++instance_count;
@@ -85,6 +82,10 @@ void ParticleSystem::gen_instanced_arrays_of_size(int instance_count) {
     glBindBuffer(GL_ARRAY_BUFFER, 0);
 }
 
+
+// State Management
+//==============================================================================
+
 void plot_particles_in_grid(Window* window) {
     static double xpos, ypos;
 
@@ -115,32 +116,32 @@ void plot_particles_in_grid(Window* window) {
                 }
                 case(ParticleType::SAND): {
                     for(i = 0; i < amount_to_plot; ++i)
-						particles.push_back(new SandParticle());
+                        particles.push_back(new SandParticle());
                     break;
                 }
                 case(ParticleType::WALL): {
                     for(i = 0; i < amount_to_plot; ++i)
-					    particles.push_back(new WallParticle());
+                        particles.push_back(new WallParticle());
                     break;
                 }
                 case(ParticleType::SMOKE): {
                     for(i = 0; i < amount_to_plot; ++i)
-					    particles.push_back(new SmokeParticle());
+                        particles.push_back(new SmokeParticle());
                     break;
                 }
                 case(ParticleType::WOOD): {
                     for(i = 0; i < amount_to_plot; ++i)
-					    particles.push_back(new WoodParticle());
+                        particles.push_back(new WoodParticle());
                     break;
                 }
                 case(ParticleType::FIRE): {
                     for(i = 0; i < amount_to_plot; ++i)
-					    particles.push_back(new FireParticle());
+                        particles.push_back(new FireParticle());
                     break;
                 }
                 case(ParticleType::STEAM): {
                     for(i = 0; i < amount_to_plot; ++i)
-					    particles.push_back(new SteamParticle());
+                        particles.push_back(new SteamParticle());
                     break;
                 }
             }
@@ -151,13 +152,13 @@ void plot_particles_in_grid(Window* window) {
             // Sync cursor to where the particles render at. The particles
             // will render offset from the cursor position without this.
             double x_over_width = xpos / width, y_over_height = ypos / height;
-            int conversion_x = x_over_width * ROWS;
-            int conversion_y = y_over_height * COLUMNS;
+            int conversion_x = x_over_width * GRID_ROWS;
+            int conversion_y = y_over_height * GRID_COLUMNS;
 
             // Flip the cursor's y-position such that it increases upwards.
             // This is necessary because I like working with coordinate systems
             // that have the origin in the bottom-left as opposed to the top-left.
-            plot(Cell(conversion_x, int(COLUMNS-conversion_y)), amount_to_plot, particles);
+            plot(Cell(conversion_x, int(GRID_COLUMNS-conversion_y)), amount_to_plot, particles);
 
             for(int i = 0; i < amount_to_plot; ++i)
                 particles[i] = nullptr;
@@ -165,55 +166,9 @@ void plot_particles_in_grid(Window* window) {
     }
 }
 
-void plot(Cell cell, const int amount, std::vector<Particle*> &particles) {
-    switch(amount) {
-        case 1:
-            plot_1x1(cell, particles[0]);
-            break;
-        case 4:
-            plot_2x2(cell, particles);
-            break;
-        case 16:
-            plot_4x4(cell, particles);
-            break;
-    }
-}
 
-void plot_1x1(Cell cell, Particle* &particle) {
-    G_GRID.insert(cell, particle);
-}
-
-void plot_2x2(Cell cell, std::vector<Particle*> &particles) {
-    G_GRID.insert(cell,              particles[0]);
-    G_GRID.insert(cell.right(),      particles[1]);
-    G_GRID.insert(cell.down(),       particles[2]);
-    G_GRID.insert(cell.down_right(), particles[3]);
-}
-
-void plot_4x4(Cell cell, std::vector<Particle*> &particles) {
-    // Top row
-    G_GRID.insert(cell,               particles[0]);
-    G_GRID.insert(cell.x + 1, cell.y, particles[1]);
-    G_GRID.insert(cell.x + 2, cell.y, particles[2]);
-    G_GRID.insert(cell.x + 3, cell.y, particles[3]);
-
-    // Middle rows
-    G_GRID.insert(cell.x,     cell.y - 1, particles[4]);
-    G_GRID.insert(cell.x + 1, cell.y - 1, particles[5]);
-    G_GRID.insert(cell.x + 2, cell.y - 1, particles[6]);
-    G_GRID.insert(cell.x + 3, cell.y - 1, particles[7]);
-
-    G_GRID.insert(cell.x,     cell.y - 2, particles[8]);
-    G_GRID.insert(cell.x + 1, cell.y - 2, particles[9]);
-    G_GRID.insert(cell.x + 2, cell.y - 2, particles[10]);
-    G_GRID.insert(cell.x + 3, cell.y - 2, particles[11]);
-
-    // Bottom row
-    G_GRID.insert(cell.x,     cell.y - 3, particles[12]);
-    G_GRID.insert(cell.x + 1, cell.y - 3, particles[13]);
-    G_GRID.insert(cell.x + 2, cell.y - 3, particles[14]);
-    G_GRID.insert(cell.x + 3, cell.y - 3, particles[15]);
-}
+// Drawing
+//==============================================================================
 
 Point::Point() {
     float vertices[] = {

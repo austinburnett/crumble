@@ -16,7 +16,7 @@ void SandParticle::update(const int i, const int j, Grid& grid) {
     else if(j > 0 && i > 0 && grid.is_cell_empty(cell.down_left())) {
         grid.swap(cell, cell.down_left());
     }
-    else if(j > 0 && i < COLUMNS-1 && grid.is_cell_empty(cell.down_right())) {
+    else if(j > 0 && i < GRID_COLUMNS-1 && grid.is_cell_empty(cell.down_right())) {
         grid.swap(cell, cell.down_right());
     }
 
@@ -30,7 +30,7 @@ void SandParticle::update(const int i, const int j, Grid& grid) {
     }
     // Move right.
     else {
-        if(j > 0 && i < COLUMNS-1 && !grid.is_cell_empty(cell.down_right()) && grid.at(cell.down_right())->is_affected_by(ParticleType::SAND)) {
+        if(j > 0 && i < GRID_COLUMNS-1 && !grid.is_cell_empty(cell.down_right()) && grid.at(cell.down_right())->is_affected_by(ParticleType::SAND)) {
             grid.swap(cell, cell.down_right());
         }
     }
@@ -71,7 +71,7 @@ void WaterParticle::update(const int i, const int j, Grid& grid) {
         grid.swap(curr_cell, curr_cell.down_left());
     }
     // Move particle down and right by one block if nothing is there
-    else if(i < ROWS-1 && j > 0 && grid.is_cell_empty(curr_cell.down_right())) {
+    else if(i < GRID_ROWS-1 && j > 0 && grid.is_cell_empty(curr_cell.down_right())) {
         grid.swap(curr_cell, curr_cell.down_right());
     }
     // Move particle left if nothing is there
@@ -79,7 +79,7 @@ void WaterParticle::update(const int i, const int j, Grid& grid) {
         grid.move_cell_left_until_blocked(Cell(i, j), get_dispersion_rate());
     }
     // Move particle right if nothing is there
-    else if(i+get_dispersion_rate() < ROWS && MOVE_DIRECTION == MOVE_RIGHT) {
+    else if(i+get_dispersion_rate() < GRID_ROWS && MOVE_DIRECTION == MOVE_RIGHT) {
         grid.move_cell_right_until_blocked(Cell(i, j), get_dispersion_rate());
     }
 }
@@ -165,19 +165,19 @@ void SmokeParticle::update(const int i, const int j, Grid& grid) {
 
     const Direction direction = gen_random_weighted_vertical_direction(80, 10, 10);
 
-    if(j < COLUMNS-1 && grid.is_cell_empty(curr_cell.up()) && direction == Direction::UP) {
+    if(j < GRID_COLUMNS-1 && grid.is_cell_empty(curr_cell.up()) && direction == Direction::UP) {
         grid.swap(curr_cell, curr_cell.up());
     }
-    else if(i > 0 && j < COLUMNS-1 && grid.is_cell_empty(curr_cell.up_left()) && direction == Direction::UP_LEFT) {
+    else if(i > 0 && j < GRID_COLUMNS-1 && grid.is_cell_empty(curr_cell.up_left()) && direction == Direction::UP_LEFT) {
         grid.swap(curr_cell, curr_cell.up_left());
     }
-    else if(i < ROWS-1 && j < COLUMNS-1 && grid.is_cell_empty(curr_cell.up_right()) && direction == Direction::UP_RIGHT) {
+    else if(i < GRID_ROWS-1 && j < GRID_COLUMNS-1 && grid.is_cell_empty(curr_cell.up_right()) && direction == Direction::UP_RIGHT) {
         grid.swap(curr_cell, curr_cell.up_right());
     }
     else if(i > 0 && grid.is_cell_empty(curr_cell.left())) {
         grid.swap(curr_cell, curr_cell.left());
     }
-    else if(i < ROWS-1 && grid.is_cell_empty(curr_cell.right())) {
+    else if(i < GRID_ROWS-1 && grid.is_cell_empty(curr_cell.right())) {
         grid.swap(curr_cell, curr_cell.right());
     }
 }
@@ -259,10 +259,10 @@ void FireParticle::update(const int i, const int j, Grid& grid) {
     constexpr int THRESHOLD = 90;
 
     if(flame_expansion_chance > THRESHOLD) {
-        if(j < COLUMNS-1 && i < ROWS-1 && grid.is_cell_empty(curr_cell.up_right())) {
+        if(j < GRID_COLUMNS-1 && i < GRID_ROWS-1 && grid.is_cell_empty(curr_cell.up_right())) {
             grid.at(i + 1, j + 1) = new FireParticle();
         }
-        else if(j < COLUMNS-1 && i > 0 && grid.is_cell_empty(curr_cell.up_left())) {
+        else if(j < GRID_COLUMNS-1 && i > 0 && grid.is_cell_empty(curr_cell.up_left())) {
             grid.at(i - 1, j + 1) = new FireParticle();
         }
     }
@@ -298,7 +298,7 @@ void FireParticle::ignite_surroundings(const Cell cell, Grid& grid) {
     if(delay_until_inflamed_ <= 0) {
         delay_until_inflamed_ = 5;
 
-        if(cell.y < COLUMNS-1 && !grid.is_cell_empty(cell.up()) && grid.at(cell.up())->is_affected_by(ParticleType::FIRE)) {
+        if(cell.y < GRID_COLUMNS-1 && !grid.is_cell_empty(cell.up()) && grid.at(cell.up())->is_affected_by(ParticleType::FIRE)) {
             grid.at(cell.up())->interact_with(ParticleType::FIRE, cell.up(), grid);
         }
         else if(cell.y > 0 && !grid.is_cell_empty(cell.down()) && grid.at(cell.down())->is_affected_by(ParticleType::FIRE)) {
@@ -307,19 +307,19 @@ void FireParticle::ignite_surroundings(const Cell cell, Grid& grid) {
         else if(cell.x > 0 && !grid.is_cell_empty(cell.left()) && grid.at(cell.left())->is_affected_by(ParticleType::FIRE)) {
             grid.at(cell.left())->interact_with(ParticleType::FIRE, cell.left(), grid);
         }
-        else if(cell.x < ROWS-1 && !grid.is_cell_empty(cell.right()) && grid.at(cell.right())->is_affected_by(ParticleType::FIRE)) {
+        else if(cell.x < GRID_ROWS-1 && !grid.is_cell_empty(cell.right()) && grid.at(cell.right())->is_affected_by(ParticleType::FIRE)) {
             grid.at(cell.right())->interact_with(ParticleType::FIRE, cell.right(), grid);
         }
         else if(cell.x > 0 && cell.y > 0 && !grid.is_cell_empty(cell.down_left()) && grid.at(cell.down_left())->is_affected_by(ParticleType::FIRE)) {
             grid.at(cell.down_left())->interact_with(ParticleType::FIRE, cell.down_left(), grid);
         }
-        else if(cell.x < ROWS-1 && cell.y > 0 && !grid.is_cell_empty(cell.down_right()) && grid.at(cell.down_right())->is_affected_by(ParticleType::FIRE)) {
+        else if(cell.x < GRID_ROWS-1 && cell.y > 0 && !grid.is_cell_empty(cell.down_right()) && grid.at(cell.down_right())->is_affected_by(ParticleType::FIRE)) {
             grid.at(cell.down_right())->interact_with(ParticleType::FIRE, cell.down_right(), grid);
         }
-        else if(cell.x < ROWS-1 && cell.y < COLUMNS-1 && !grid.is_cell_empty(cell.up_right()) && grid.at(cell.up_right())->is_affected_by(ParticleType::FIRE)) {
+        else if(cell.x < GRID_ROWS-1 && cell.y < GRID_COLUMNS-1 && !grid.is_cell_empty(cell.up_right()) && grid.at(cell.up_right())->is_affected_by(ParticleType::FIRE)) {
             grid.at(cell.up_right())->interact_with(ParticleType::FIRE, cell.up_right(), grid);
         }
-        else if(cell.x > 0 && cell.y < COLUMNS-1 && !grid.is_cell_empty(cell.up_left()) && grid.at(cell.up_left())->is_affected_by(ParticleType::FIRE)) {
+        else if(cell.x > 0 && cell.y < GRID_COLUMNS-1 && !grid.is_cell_empty(cell.up_left()) && grid.at(cell.up_left())->is_affected_by(ParticleType::FIRE)) {
             grid.at(cell.up_left())->interact_with(ParticleType::FIRE, cell.up_left(), grid);
         }
     }
@@ -341,19 +341,19 @@ void SteamParticle::update(const int i, const int j, Grid& grid) {
 
     Direction direction = gen_random_weighted_vertical_direction(60, 20, 20);
 
-    if(j < COLUMNS-1 && grid.is_cell_empty(curr_cell.up()) && direction == Direction::UP) {
+    if(j < GRID_COLUMNS-1 && grid.is_cell_empty(curr_cell.up()) && direction == Direction::UP) {
         grid.swap(curr_cell, curr_cell.up());
     }
-    else if(i > 0 && j < COLUMNS-1 && grid.is_cell_empty(curr_cell.up_left()) && direction == Direction::UP_LEFT) {
+    else if(i > 0 && j < GRID_COLUMNS-1 && grid.is_cell_empty(curr_cell.up_left()) && direction == Direction::UP_LEFT) {
         grid.swap(curr_cell, curr_cell.up_left());
     }
-    else if(i < ROWS-1 && j < COLUMNS-1 && grid.is_cell_empty(curr_cell.up_right()) && direction == Direction::UP_RIGHT) {
+    else if(i < GRID_ROWS-1 && j < GRID_COLUMNS-1 && grid.is_cell_empty(curr_cell.up_right()) && direction == Direction::UP_RIGHT) {
         grid.swap(curr_cell, curr_cell.up_right());
     }
     else if(i > 0 && grid.is_cell_empty(curr_cell.left())) {
         grid.swap(curr_cell, curr_cell.left());
     }
-    else if(i < ROWS-1 && grid.is_cell_empty(curr_cell.right())) {
+    else if(i < GRID_ROWS-1 && grid.is_cell_empty(curr_cell.right())) {
         grid.swap(curr_cell, curr_cell.right());
     }
 }
