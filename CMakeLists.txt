@@ -70,8 +70,8 @@ add_executable(
 crumble
 ./src/grid.cpp
 ./src/main.cpp
-./src/particle.cpp
-./src/particle_system.cpp
+./src/particleMgr.cpp
+./src/renderer.cpp
 ./src/window.cpp
 ./vendor/glad/glad.c
 ./vendor/imgui/backends/imgui_impl_glfw.cpp

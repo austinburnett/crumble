@@ -1,7 +1,7 @@
 #include <iostream>
 
 #include "grid.hpp"
-#include "particle.hpp"
+#include "particleMgr.hpp"
 
 inline Grid G_GRID;
 

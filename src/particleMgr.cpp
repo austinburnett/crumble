@@ -1,10 +1,14 @@
-#include "particle.hpp"
+#include "particleMgr.hpp"
 #include "random.hpp"
 
 
-//------------------------------
+//==============================================================================
+// Particle Rules
+//==============================================================================
+
+
 // Sand Particle
-//------------------------------
+//==============================================================================
 const std::string SandParticle::name = "Sand";
 
 void SandParticle::update(const int i, const int j, Grid& grid) {
@@ -24,13 +28,13 @@ void SandParticle::update(const int i, const int j, Grid& grid) {
     const int MOVEMENT_DIRECTION = gen_random_num(0, 1);
 
     if(MOVEMENT_DIRECTION == MOVE_LEFT) {
-        if(j > 0 && i > 0 && !grid.is_cell_empty(cell.down_left()) && grid.at(cell.down_left())->is_affected_by(ParticleType::SAND)) {
+        if(j > 0 && i > 0 && !grid.is_cell_empty(cell.down_left()) && grid.at(cell.down_left())->is_affected_by(PARTICLE_SAND)) {
             grid.swap(cell, cell.down_left());
         }
     }
     // Move right.
     else {
-        if(j > 0 && i < GRID_COLUMNS-1 && !grid.is_cell_empty(cell.down_right()) && grid.at(cell.down_right())->is_affected_by(ParticleType::SAND)) {
+        if(j > 0 && i < GRID_COLUMNS-1 && !grid.is_cell_empty(cell.down_right()) && grid.at(cell.down_right())->is_affected_by(PARTICLE_SAND)) {
             grid.swap(cell, cell.down_right());
         }
     }
@@ -51,9 +55,9 @@ Color3 SandParticle::get_color() const {
     return Color3(0.79f, 0.74f, 0.58f); 
 }
 
-//------------------------------
+
 // Water Particle
-//------------------------------
+//==============================================================================
 const std::string WaterParticle::name = "Water";
 
 void WaterParticle::update(const int i, const int j, Grid& grid) {
@@ -86,13 +90,13 @@ void WaterParticle::update(const int i, const int j, Grid& grid) {
 
 bool WaterParticle::is_affected_by(const int particle_id) const {
     switch(particle_id) {
-        case ParticleType::FIRE: {
+        case PARTICLE_FIRE: {
             return true;
         }
         // Temporary until I figure out how
         // to distinguish the difference between a particle interaction
         // that affects movement vs something that is a conversion.
-        case ParticleType::SAND: {
+        case PARTICLE_SAND: {
             return true;
         }
         default: {
@@ -103,7 +107,7 @@ bool WaterParticle::is_affected_by(const int particle_id) const {
 
 void WaterParticle::interact_with(const int particle_id, Cell cell, Grid& grid) const {
     switch(particle_id) {
-        case ParticleType::FIRE: {
+        case PARTICLE_FIRE: {
             delete grid.at(cell);
             Particle* particle = new SteamParticle();
             grid.at(cell) = particle;
@@ -123,9 +127,9 @@ int WaterParticle::get_dispersion_rate() const {
     return 5;
 }
 
-//------------------------------
+
 // Wall Particle
-//------------------------------
+//==============================================================================
 const std::string WallParticle::name = "Wall";
 
 void WallParticle::update(const int i, const int j, Grid& grid) {
@@ -149,9 +153,9 @@ Color3 WallParticle::get_color() const {
     return Color3(1.0f, 1.0f, 1.0f); 
 }
 
-//------------------------------
+
 // Smoke Particle
-//------------------------------
+//==============================================================================
 const std::string SmokeParticle::name = "Smoke";
 
 void SmokeParticle::update(const int i, const int j, Grid& grid) {
@@ -198,9 +202,9 @@ Color3 SmokeParticle::get_color() const {
     return Color3(0.4f, 0.4f, 0.4f); 
 }
 
-//------------------------------
+
 // Wood Particle
-//------------------------------
+//==============================================================================
 const std::string WoodParticle::name = "Wood";
 
 void WoodParticle::update(const int i, const int j, Grid& grid) {
@@ -209,7 +213,7 @@ void WoodParticle::update(const int i, const int j, Grid& grid) {
 
 bool WoodParticle::is_affected_by(const int particle_id) const {
     switch(particle_id) {
-        case ParticleType::FIRE: {
+        case PARTICLE_FIRE: {
             return true;
         }
         default: {
@@ -220,7 +224,7 @@ bool WoodParticle::is_affected_by(const int particle_id) const {
 
 void WoodParticle::interact_with(const int particle_id, Cell cell, Grid& grid) const {
     switch(particle_id) {
-        case ParticleType::FIRE: {
+        case PARTICLE_FIRE: {
             delete grid.at(cell);
             Particle* particle = new FireParticle();
             grid.at(cell) = particle;
@@ -240,9 +244,9 @@ Color3 WoodParticle::get_color() const {
     return Color3(0.59f, 0.29f, 0.0f); 
 }
 
-//------------------------------
+
 // Fire Particle
-//------------------------------
+//==============================================================================
 const std::string FireParticle::name = "Fire";
 
 void FireParticle::update(const int i, const int j, Grid& grid) {
@@ -298,36 +302,36 @@ void FireParticle::ignite_surroundings(const Cell cell, Grid& grid) {
     if(delay_until_inflamed_ <= 0) {
         delay_until_inflamed_ = 5;
 
-        if(cell.y < GRID_COLUMNS-1 && !grid.is_cell_empty(cell.up()) && grid.at(cell.up())->is_affected_by(ParticleType::FIRE)) {
-            grid.at(cell.up())->interact_with(ParticleType::FIRE, cell.up(), grid);
+        if(cell.y < GRID_COLUMNS-1 && !grid.is_cell_empty(cell.up()) && grid.at(cell.up())->is_affected_by(PARTICLE_FIRE)) {
+            grid.at(cell.up())->interact_with(PARTICLE_FIRE, cell.up(), grid);
         }
-        else if(cell.y > 0 && !grid.is_cell_empty(cell.down()) && grid.at(cell.down())->is_affected_by(ParticleType::FIRE)) {
-            grid.at(cell.down())->interact_with(ParticleType::FIRE, cell.down(), grid);
+        else if(cell.y > 0 && !grid.is_cell_empty(cell.down()) && grid.at(cell.down())->is_affected_by(PARTICLE_FIRE)) {
+            grid.at(cell.down())->interact_with(PARTICLE_FIRE, cell.down(), grid);
         }
-        else if(cell.x > 0 && !grid.is_cell_empty(cell.left()) && grid.at(cell.left())->is_affected_by(ParticleType::FIRE)) {
-            grid.at(cell.left())->interact_with(ParticleType::FIRE, cell.left(), grid);
+        else if(cell.x > 0 && !grid.is_cell_empty(cell.left()) && grid.at(cell.left())->is_affected_by(PARTICLE_FIRE)) {
+            grid.at(cell.left())->interact_with(PARTICLE_FIRE, cell.left(), grid);
         }
-        else if(cell.x < GRID_ROWS-1 && !grid.is_cell_empty(cell.right()) && grid.at(cell.right())->is_affected_by(ParticleType::FIRE)) {
-            grid.at(cell.right())->interact_with(ParticleType::FIRE, cell.right(), grid);
+        else if(cell.x < GRID_ROWS-1 && !grid.is_cell_empty(cell.right()) && grid.at(cell.right())->is_affected_by(PARTICLE_FIRE)) {
+            grid.at(cell.right())->interact_with(PARTICLE_FIRE, cell.right(), grid);
         }
-        else if(cell.x > 0 && cell.y > 0 && !grid.is_cell_empty(cell.down_left()) && grid.at(cell.down_left())->is_affected_by(ParticleType::FIRE)) {
-            grid.at(cell.down_left())->interact_with(ParticleType::FIRE, cell.down_left(), grid);
+        else if(cell.x > 0 && cell.y > 0 && !grid.is_cell_empty(cell.down_left()) && grid.at(cell.down_left())->is_affected_by(PARTICLE_FIRE)) {
+            grid.at(cell.down_left())->interact_with(PARTICLE_FIRE, cell.down_left(), grid);
         }
-        else if(cell.x < GRID_ROWS-1 && cell.y > 0 && !grid.is_cell_empty(cell.down_right()) && grid.at(cell.down_right())->is_affected_by(ParticleType::FIRE)) {
-            grid.at(cell.down_right())->interact_with(ParticleType::FIRE, cell.down_right(), grid);
+        else if(cell.x < GRID_ROWS-1 && cell.y > 0 && !grid.is_cell_empty(cell.down_right()) && grid.at(cell.down_right())->is_affected_by(PARTICLE_FIRE)) {
+            grid.at(cell.down_right())->interact_with(PARTICLE_FIRE, cell.down_right(), grid);
         }
-        else if(cell.x < GRID_ROWS-1 && cell.y < GRID_COLUMNS-1 && !grid.is_cell_empty(cell.up_right()) && grid.at(cell.up_right())->is_affected_by(ParticleType::FIRE)) {
-            grid.at(cell.up_right())->interact_with(ParticleType::FIRE, cell.up_right(), grid);
+        else if(cell.x < GRID_ROWS-1 && cell.y < GRID_COLUMNS-1 && !grid.is_cell_empty(cell.up_right()) && grid.at(cell.up_right())->is_affected_by(PARTICLE_FIRE)) {
+            grid.at(cell.up_right())->interact_with(PARTICLE_FIRE, cell.up_right(), grid);
         }
-        else if(cell.x > 0 && cell.y < GRID_COLUMNS-1 && !grid.is_cell_empty(cell.up_left()) && grid.at(cell.up_left())->is_affected_by(ParticleType::FIRE)) {
-            grid.at(cell.up_left())->interact_with(ParticleType::FIRE, cell.up_left(), grid);
+        else if(cell.x > 0 && cell.y < GRID_COLUMNS-1 && !grid.is_cell_empty(cell.up_left()) && grid.at(cell.up_left())->is_affected_by(PARTICLE_FIRE)) {
+            grid.at(cell.up_left())->interact_with(PARTICLE_FIRE, cell.up_left(), grid);
         }
     }
 }
 
-//------------------------------
+
 // Steam Particle
-//------------------------------
+//==============================================================================
 const std::string SteamParticle::name = "Steam";
 
 void SteamParticle::update(const int i, const int j, Grid& grid) {
@@ -374,6 +378,103 @@ Color3 SteamParticle::get_color() const {
     return Color3(0.75f, 0.75f, 0.75f); 
 }
 
-//------------------------------
-// Gas
-//------------------------------
+
+//==============================================================================
+// State Management
+//==============================================================================
+
+
+int ParticleMgr::activeParticle = PARTICLE_SAND;
+int ParticleMgr::particleSize = 0;
+
+ParticleMgr::ParticleMgr(Window *const window)
+{
+    PARTICLE_MGR_WORKER_THREAD = std::thread(plot_particles_in_grid, window);
+}
+
+ParticleMgr::~ParticleMgr()
+{
+    PARTICLE_MGR_KEEP_THREAD_RUNNING = false;
+    PARTICLE_MGR_WORKER_THREAD.join();
+}
+
+void plot_particles_in_grid(Window* window)
+{
+    static double xpos, ypos;
+
+    while(PARTICLE_MGR_KEEP_THREAD_RUNNING) {
+        if(PARTICLE_MGR_DO_WORK_IN_THREAD) {
+            window->getCursorPos(&xpos, &ypos);
+            int amount_to_plot;
+            switch(ParticleMgr::particleSize) {
+                case PARTICLE_SIZE_ZERO:
+                    amount_to_plot = 1;  // 1x1
+                    break;
+                case PARTICLE_SIZE_ONE:
+                    amount_to_plot = 4;  // 2x2
+                    break;
+                case PARTICLE_SIZE_TWO:
+                    amount_to_plot = 16; // 4x4
+                    break;
+            }
+
+            std::vector<Particle*> particles;
+            //Particle* particles[amount_to_plot];
+            switch(ParticleMgr::activeParticle) {
+                int i;
+                case(PARTICLE_WATER): {
+                    for(i = 0; i < amount_to_plot; ++i)
+                        particles.push_back(new WaterParticle());
+                    break;
+                }
+                case(PARTICLE_SAND): {
+                    for(i = 0; i < amount_to_plot; ++i)
+                        particles.push_back(new SandParticle());
+                    break;
+                }
+                case(PARTICLE_WALL): {
+                    for(i = 0; i < amount_to_plot; ++i)
+                        particles.push_back(new WallParticle());
+                    break;
+                }
+                case(PARTICLE_SMOKE): {
+                    for(i = 0; i < amount_to_plot; ++i)
+                        particles.push_back(new SmokeParticle());
+                    break;
+                }
+                case(PARTICLE_WOOD): {
+                    for(i = 0; i < amount_to_plot; ++i)
+                        particles.push_back(new WoodParticle());
+                    break;
+                }
+                case(PARTICLE_FIRE): {
+                    for(i = 0; i < amount_to_plot; ++i)
+                        particles.push_back(new FireParticle());
+                    break;
+                }
+                case(PARTICLE_STEAM): {
+                    for(i = 0; i < amount_to_plot; ++i)
+                        particles.push_back(new SteamParticle());
+                    break;
+                }
+            }
+
+            int width, height;
+            window->getSize(&width, &height);
+
+            // Sync cursor to where the particles render at. The particles
+            // will render offset from the cursor position without this.
+            double x_over_width = xpos / width, y_over_height = ypos / height;
+            int conversion_x = x_over_width * GRID_ROWS;
+            int conversion_y = y_over_height * GRID_COLUMNS;
+
+            // Flip the cursor's y-position such that it increases upwards.
+            // This is necessary because I like working with coordinate systems
+            // that have the origin in the bottom-left as opposed to the top-left.
+            plot(Cell(conversion_x, int(GRID_COLUMNS-conversion_y)), amount_to_plot, particles);
+
+            for(int i = 0; i < amount_to_plot; ++i)
+                particles[i] = nullptr;
+        }
+    }
+}

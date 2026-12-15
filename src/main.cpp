@@ -1,4 +1,5 @@
-#include "particle_system.hpp"
+#include "renderer.hpp"
+#include "particleMgr.hpp"
 #include "time.hpp"
 #include "window.hpp"
 
@@ -6,7 +7,8 @@
 int main()
 {
     Window window(1000, 1000, "Crumble");
-    ParticleSystem particle_system(&window);
+    Renderer renderer(&window);
+    ParticleMgr particleMgr(&window);
 
     // TODO: Don't hardcode this path.
     // Setup the graphics pipeline with the corresonding fragment and vertex shader.
@@ -19,7 +21,7 @@ int main()
         int64_t startingTime_ticks = getMonotonicTime_ticks();
         window.beginFrame();
 
-        particle_system.draw(point.VAO, ourShader);
+        renderer.draw(point.VAO, ourShader);
 
         int64_t endingTime_ticks = getMonotonicTime_ticks();
 
