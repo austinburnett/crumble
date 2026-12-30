@@ -7,7 +7,6 @@
 #include <imgui/backends/imgui_impl_opengl3.h>
 #include <imgui/imgui.h>
 
-// TODO: All of these particle includes are because of display_particle_options_menu().
 #include "particleMgr.hpp"
 #include "time.hpp"
 #include "window.hpp"
@@ -33,7 +32,7 @@ Window::Window(const int width, const int height, const char* title)
 
     if (m_window == NULL)
     {
-        std::cout << "Failed to create GLFW window" << std::endl;
+        std::cout << "Window::Failed to create GLFW window" << std::endl;
         glfwTerminate();
         raise(-1);
     }
@@ -43,11 +42,11 @@ Window::Window(const int width, const int height, const char* title)
     // Load the OpenGL function pointers with glad.
     if ( !gladLoadGLLoader((GLADloadproc)glfwGetProcAddress) )
     {
-        std::cout << "Failed to initialize GLAD" << std::endl;
+        std::cout << "Window::Failed to initialize GLAD" << std::endl;
         raise(-1);
     }
 
-    this->set_callbacks();
+    this->setCallbacks();
 
     // ImGui Setup.
     IMGUI_CHECKVERSION();
@@ -70,35 +69,14 @@ Window::~Window(void)
     glfwTerminate();
 }
 
-void Window::beginFrame(void)
-{
-    ImGui_ImplOpenGL3_NewFrame();
-    ImGui_ImplGlfw_NewFrame();
 
-    // TODO: Check to see if this comment is accurate.
-    // Calls to ImGui must be made after ImGui::NewFrame().
-    ImGui::NewFrame();
-}
+// User Input Processing
+//==============================================================================
 
-void Window::endFrame(void)
-{
-    glfwPollEvents();
-
-    if ( glfwGetKey(m_window, GLFW_KEY_ESCAPE) == GLFW_PRESS )
-    {
-        glfwSetWindowShouldClose(m_window, true);
-    }
-
-    ImGui::Render();
-    ImGui_ImplOpenGL3_RenderDrawData(ImGui::GetDrawData());
-
-    glfwSwapBuffers(m_window);
-}
-
-void Window::set_callbacks(void)
+void Window::setCallbacks(void)
 {
     glfwSetErrorCallback([](int error, const char* description) {
-        std::cout << "Error: " << error << '\n' << description << '\n';
+        std::cout << "Window:: " << error << '\n' << description << '\n';
     });
     glfwSetFramebufferSizeCallback(m_window, [](GLFWwindow* window, int width, int height) {
         glViewport(0, 0, width, height);
@@ -115,17 +93,28 @@ void Window::set_callbacks(void)
     });
 }
 
-int Window::should_close(void)
+bool Window::shouldClose(void)
 {
-    return glfwWindowShouldClose(m_window);
+    if ( glfwWindowShouldClose(m_window) )
+    {
+        return true;
+    }
+    return false;
 }
 
 
 // Particle Options Menu
 //==============================================================================
 
-void Window::display_particle_options_menu(int64_t frameTime_ticks)
+void Window::displayParticleOptionsMenu(int64_t frameTime_ticks)
 {
+    ImGui_ImplOpenGL3_NewFrame();
+    ImGui_ImplGlfw_NewFrame();
+
+    // TODO: Check to see if this comment is accurate.
+    // Calls to ImGui must be made after ImGui::NewFrame().
+    ImGui::NewFrame();
+
     ImGuiWindowFlags imgui_window_flags = 0;
     bool* p_open = NULL;
     imgui_window_flags |= ImGuiWindowFlags_NoMove;
@@ -162,6 +151,19 @@ void Window::display_particle_options_menu(int64_t frameTime_ticks)
         G_GRID.clear();
 
     ImGui::End();
+
+    // Input Processing
+    glfwPollEvents();
+
+    if ( glfwGetKey(m_window, GLFW_KEY_ESCAPE) == GLFW_PRESS )
+    {
+        glfwSetWindowShouldClose(m_window, true);
+    }
+
+    ImGui::Render();
+    ImGui_ImplOpenGL3_RenderDrawData(ImGui::GetDrawData());
+
+    glfwSwapBuffers(m_window);
 }
 
 void Window::getCursorPos(double* x, double* y)

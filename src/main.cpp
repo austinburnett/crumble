@@ -16,17 +16,14 @@ int main()
     Point point;
 
     // The render loop.
-    while ( !window.should_close() )
+    while ( !window.shouldClose() )
     {
         int64_t startingTime_ticks = getMonotonicTime_ticks();
-        window.beginFrame();
 
         renderer.draw(point.VAO, ourShader);
 
         int64_t endingTime_ticks = getMonotonicTime_ticks();
-
-        window.display_particle_options_menu(endingTime_ticks - startingTime_ticks);
-        window.endFrame();
+        window.displayParticleOptionsMenu(endingTime_ticks - startingTime_ticks);
     }
 
     return (EXIT_SUCCESS);

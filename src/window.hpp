@@ -3,7 +3,8 @@
 #include <GLFW/glfw3.h>
 
 
-// Initialize this class before using OpenGl functions.
+// This class must be constructed before calling any openGl functions
+// since it loads the openGl function pointers.
 class Window
 {
 public:
@@ -19,15 +20,12 @@ public:
     void        getCursorPos(double* x, double* y);
     void        getSize(int* width, int* height);
 
-    void        beginFrame(void);
-    void        endFrame(void);
-    int         should_close(void);
+    bool        shouldClose(void);
 
-    // Displays a menu consisting of different particles types to render.
-    void        display_particle_options_menu(int64_t frameTime_ticks);
+    void        displayParticleOptionsMenu(int64_t frameTime_ticks);
 
 private:
-    void        set_callbacks();
+    void        setCallbacks();
 
     GLFWwindow* m_window = NULL;
 };
