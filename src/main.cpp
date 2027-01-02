@@ -7,7 +7,7 @@
 int main()
 {
     Window window(1000, 1000, "Crumble");
-    Renderer renderer(&window);
+    Renderer renderer;
     ParticleMgr particleMgr(&window);
 
     // TODO: Don't hardcode this path.
